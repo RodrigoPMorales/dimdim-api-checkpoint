@@ -1,0 +1,6 @@
+{
+  "nome": "Empréstimo Pessoal Atualizado",
+  "tipo": "EMPRESTIMO",
+  "taxaJuros": 2.1,
+  "ativo": true
+}

@@ -1,0 +1,62 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+  solution: 'DimDim.Checkpoint.sln'
+  apiProject: 'src/DimDim.Api/DimDim.Api.csproj'
+  testProject: 'tests/DimDim.Tests/DimDim.Tests.csproj'
+
+steps:
+  - task: UseDotNet@2
+    displayName: 'Instalar .NET SDK 8'
+    inputs:
+      packageType: 'sdk'
+      version: '8.0.x'
+
+  - task: DotNetCoreCLI@2
+    displayName: 'Restaurar pacotes'
+    inputs:
+      command: 'restore'
+      projects: '$(solution)'
+
+  - task: DotNetCoreCLI@2
+    displayName: 'Compilar solução'
+    inputs:
+      command: 'build'
+      projects: '$(solution)'
+      arguments: '--configuration $(buildConfiguration) --no-restore'
+
+  - task: DotNetCoreCLI@2
+    displayName: 'Executar testes unitários'
+    inputs:
+      command: 'test'
+      projects: '$(testProject)'
+      arguments: '--configuration $(buildConfiguration) --no-build --logger trx --collect "Code Coverage"'
+      publishTestResults: true
+
+  - task: DotNetCoreCLI@2
+    displayName: 'Publicar API'
+    inputs:
+      command: 'publish'
+      publishWebProjects: false
+      projects: '$(apiProject)'
+      arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+      zipAfterPublish: true
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publicar artefato para Release'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'drop'
+      publishLocation: 'Container'

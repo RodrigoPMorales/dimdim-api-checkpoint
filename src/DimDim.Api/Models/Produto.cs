@@ -1,0 +1,13 @@
+namespace DimDim.Api.Models;
+
+public class Produto
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = string.Empty;
+    public string Tipo { get; set; } = string.Empty;
+    public decimal? TaxaJuros { get; set; }
+    public bool Ativo { get; set; } = true;
+    public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
+
+    public List<Contratacao> Contratacoes { get; set; } = new();
+}
